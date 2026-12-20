@@ -1,0 +1,23 @@
+# Local PostgreSQL for IDENTRIX development.
+# Usage:  POSTGRES_PASSWORD=<db-password> docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: identrix-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: identrix
+      POSTGRES_USER: identrix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell or a .env file}
+    ports:
+      - "5432:5432"
+    volumes:
+      - identrix-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identrix -d identrix"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  identrix-pgdata:
